@@ -6,6 +6,11 @@ license = "MIT"
 repository = "https://github.com/SuperInstance/lau-dirichlet-space"
 description = "Dequantizable Dirichlet Space — the unified mathematical object underlying spectral theory, ergodic dynamics, information geometry, and tropical limits"
 
+homepage = "https://github.com/SuperInstance/lau-dirichlet-space"
+documentation = "https://docs.rs/lau-dirichlet-space"
+readme = "README.md"
+keywords = ["lau", "dirichlet", "space", "mathematics", "rust"]
+categories = ["mathematics", "science"]
 [dependencies]
 nalgebra = { version = "0.33", features = ["serde-serialize"] }
 serde = { version = "1", features = ["derive"] }

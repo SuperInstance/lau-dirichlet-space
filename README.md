@@ -290,3 +290,11 @@ $$\mu^{n+1} \in \arg\min_{\mu} \left\{ \frac{1}{2\tau} W_2^2(\mu, \mu^n) + \math
 ## License
 
 MIT License. See [LICENSE](LICENSE) for details.
+
+## Proving ground
+
+Measured on the ProArt proving ground, 2026-12-27:
+
+- cargo test on ProArt (CARGO_BUILD_JOBS=2): 78 passed, 0 failed.
+- cargo clippy --all-targets: rc=0, 19 warning lines.
+- no example/bench in repo; test counts above are the measured record.

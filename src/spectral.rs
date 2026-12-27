@@ -5,7 +5,7 @@
 //! 2. Log-Sobolev inequality: controls entropy
 //! 3. Poincaré inequality: Var_π(f) ≤ E(f,f) / λ₁
 
-use nalgebra::{DMatrix, DVector};
+use nalgebra::DVector;
 use serde::{Deserialize, Serialize};
 
 use crate::dirichlet_form::DirichletForm;
@@ -28,7 +28,7 @@ impl SpectralGapAnalysis {
     /// Analyze the spectral gap of a Dirichlet form.
     pub fn from_dirichlet_form(form: &DirichletForm) -> Self {
         let spec = SpectralDecomposition::from_laplacian(&form.laplacian);
-        let mut eigenvalues = spec.eigenvalues.clone();
+        let eigenvalues = spec.eigenvalues.clone();
 
         // Find λ₁
         let lambda1 = spec.spectral_gap();
@@ -54,11 +54,7 @@ impl SpectralGapAnalysis {
     }
 
     /// Verify Poincaré inequality: Var_π(f) ≤ E(f,f) / λ₁.
-    pub fn verify_poincare(
-        &self,
-        form: &DirichletForm,
-        f: &DVector<f64>,
-    ) -> bool {
+    pub fn verify_poincare(&self, form: &DirichletForm, f: &DVector<f64>) -> bool {
         if self.lambda1 <= 0.0 {
             return false;
         }

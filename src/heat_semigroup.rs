@@ -38,7 +38,9 @@ impl HeatSemigroup {
     /// Ensure spectrum is computed.
     fn ensure_spectrum(&mut self) -> &SpectralDecomposition {
         if self.spectrum.is_none() {
-            self.spectrum = Some(SpectralDecomposition::from_laplacian(&self.laplacian.matrix));
+            self.spectrum = Some(SpectralDecomposition::from_laplacian(
+                &self.laplacian.matrix,
+            ));
         }
         self.spectrum.as_ref().unwrap()
     }
@@ -97,7 +99,9 @@ impl HeatSemigroup {
             DVector::from_element(n, 1.0),
             {
                 let mut v = DVector::zeros(n);
-                if n > 0 { v[0] = 1.0; }
+                if n > 0 {
+                    v[0] = 1.0;
+                }
                 v
             },
             DVector::from_element(n, 1.0 / (n as f64).sqrt()),

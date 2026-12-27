@@ -6,8 +6,6 @@
 use nalgebra::{DMatrix, DVector};
 use serde::{Deserialize, Serialize};
 
-use crate::core::MetricMeasureSpace;
-
 /// A Dirichlet form on a finite space.
 ///
 /// Represented by its associated Laplacian matrix L and measure μ,
@@ -116,7 +114,12 @@ impl DirichletForm {
 
     /// Compute the spectral gap λ₁ (smallest nonzero eigenvalue).
     pub fn spectral_gap(&self) -> f64 {
-        let mut eigvals: Vec<f64> = self.laplacian.symmetric_eigenvalues().iter().copied().collect();
+        let mut eigvals: Vec<f64> = self
+            .laplacian
+            .symmetric_eigenvalues()
+            .iter()
+            .copied()
+            .collect();
         eigvals.sort_by(|a, b| a.partial_cmp(b).unwrap());
         // Find first nonzero eigenvalue
         for &v in &eigvals {
@@ -194,7 +197,9 @@ impl DirichletFormBuilder {
     }
 
     pub fn build(self) -> DirichletForm {
-        let measure = self.measure.unwrap_or_else(|| DVector::from_element(self.n, 1.0));
+        let measure = self
+            .measure
+            .unwrap_or_else(|| DVector::from_element(self.n, 1.0));
         let mut form = DirichletForm::from_weight_matrix(&self.weights);
         form.measure = measure;
         form

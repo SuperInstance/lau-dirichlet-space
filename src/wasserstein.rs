@@ -105,10 +105,7 @@ impl WassersteinSpace {
             }
         }
 
-        Self {
-            n,
-            cost: dist,
-        }
+        Self { n, cost: dist }
     }
 
     /// Compute W₂²(μ, ν) via the Sinkhorn algorithm (entropic regularization).

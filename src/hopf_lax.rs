@@ -109,7 +109,7 @@ impl HopfLaxSemigroup {
     pub fn evolve_steps(&self, f: &DVector<f64>, t: f64, steps: usize) -> DVector<f64> {
         let step_size = t / steps as f64;
         let scaled_cost = self.cost.scale(step_size);
-        let tropical_kernel = tropical::mat_mat(&scaled_cost, &scaled_cost);
+        let _tropical_kernel = tropical::mat_mat(&scaled_cost, &scaled_cost);
         // For simplicity, apply step-by-step
         let mut current = f.clone();
         for _ in 0..steps {

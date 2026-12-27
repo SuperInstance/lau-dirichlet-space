@@ -5,18 +5,20 @@ mod tests {
     use approx::assert_relative_eq;
     use nalgebra::{DMatrix, DVector};
 
-    use lau_dirichlet_space::dirichlet_form::{DirichletForm, DirichletFormBuilder};
-    use lau_dirichlet_space::laplacian::{Laplacian, SpectralDecomposition};
-    use lau_dirichlet_space::heat_semigroup::HeatSemigroup;
-    use lau_dirichlet_space::cole_hopf::{ColeHopfTransform, DequantizationPath};
-    use lau_dirichlet_space::hopf_lax::{HopfLaxSemigroup, tropical};
-    use lau_dirichlet_space::registers::{ObservableRegister, MeasureRegister, SheafSectionRegister, RegisterConversion};
-    use lau_dirichlet_space::spectral::SpectralGapAnalysis;
-    use lau_dirichlet_space::wasserstein::{WassersteinSpace, BakryEmeryCurvature};
-    use lau_dirichlet_space::jko::JKOGradientFlow;
-    use lau_dirichlet_space::dequantization::DequantizationAxis;
     use lau_dirichlet_space::belief_dynamics::BeliefDynamics;
-    use lau_dirichlet_space::core::{MetricMeasureSpace, HBar, DirichletSpace};
+    use lau_dirichlet_space::cole_hopf::{ColeHopfTransform, DequantizationPath};
+    use lau_dirichlet_space::core::{HBar, MetricMeasureSpace};
+    use lau_dirichlet_space::dequantization::DequantizationAxis;
+    use lau_dirichlet_space::dirichlet_form::{DirichletForm, DirichletFormBuilder};
+    use lau_dirichlet_space::heat_semigroup::HeatSemigroup;
+    use lau_dirichlet_space::hopf_lax::{tropical, HopfLaxSemigroup};
+    use lau_dirichlet_space::jko::JKOGradientFlow;
+    use lau_dirichlet_space::laplacian::{Laplacian, SpectralDecomposition};
+    use lau_dirichlet_space::registers::{
+        MeasureRegister, ObservableRegister, RegisterConversion, SheafSectionRegister,
+    };
+    use lau_dirichlet_space::spectral::SpectralGapAnalysis;
+    use lau_dirichlet_space::wasserstein::{BakryEmeryCurvature, WassersteinSpace};
 
     // ===== Helper: standard test graph (K₃, complete graph on 3 vertices) =====
 
@@ -106,7 +108,11 @@ mod tests {
         let form = k3_form();
         let f = DVector::from_vec(vec![1.0, -2.0, 3.0]);
         let energy = form.energy(&f);
-        assert!(energy >= -1e-10, "Energy should be non-negative, got {}", energy);
+        assert!(
+            energy >= -1e-10,
+            "Energy should be non-negative, got {}",
+            energy
+        );
     }
 
     #[test]
@@ -190,9 +196,7 @@ mod tests {
         let form = k3_form();
         let spec = SpectralDecomposition::from_laplacian(&form.laplacian);
         let f = DVector::from_vec(vec![1.0, 2.0, 3.0]);
-        let coeffs = DVector::from_vec(
-            (0..3).map(|k| spec.eigenvector(k).dot(&f)).collect()
-        );
+        let coeffs = DVector::from_vec((0..3).map(|k| spec.eigenvector(k).dot(&f)).collect());
         let reconstructed = spec.reconstruct(&coeffs);
         assert_relative_eq!(reconstructed[0], f[0], epsilon = 1e-8);
         assert_relative_eq!(reconstructed[1], f[1], epsilon = 1e-8);
@@ -323,11 +327,7 @@ mod tests {
 
     #[test]
     fn test_hopf_lax_evolve() {
-        let cost = DMatrix::from_row_slice(3, 3, &[
-            0.0, 1.0, 2.0,
-            1.0, 0.0, 1.0,
-            2.0, 1.0, 0.0,
-        ]);
+        let cost = DMatrix::from_row_slice(3, 3, &[0.0, 1.0, 2.0, 1.0, 0.0, 1.0, 2.0, 1.0, 0.0]);
         let hl = HopfLaxSemigroup::from_cost(cost);
         let f = DVector::from_vec(vec![0.0, 1.0, 2.0]);
         let evolved = hl.evolve(&f, 1.0);
@@ -338,11 +338,7 @@ mod tests {
 
     #[test]
     fn test_hopf_lax_contraction() {
-        let cost = DMatrix::from_row_slice(3, 3, &[
-            0.0, 1.0, 2.0,
-            1.0, 0.0, 1.0,
-            2.0, 1.0, 0.0,
-        ]);
+        let cost = DMatrix::from_row_slice(3, 3, &[0.0, 1.0, 2.0, 1.0, 0.0, 1.0, 2.0, 1.0, 0.0]);
         let hl = HopfLaxSemigroup::from_cost(cost);
         let f = DVector::from_vec(vec![0.0, 1.0, 2.0]);
         let g = DVector::from_vec(vec![1.0, 2.0, 3.0]);
@@ -567,8 +563,7 @@ mod tests {
     fn test_jko_single_step() {
         let form = k3_form();
         let mu0 = MeasureRegister::dirac(3, 0);
-        let mut jko = JKOGradientFlow::from_dirichlet_form(&form, 0.1)
-            .with_initial(&mu0.measure);
+        let mut jko = JKOGradientFlow::from_dirichlet_form(&form, 0.1).with_initial(&mu0.measure);
         let next = jko.step();
         assert_eq!(next.len(), 3);
         let total: f64 = next.sum();
@@ -579,8 +574,7 @@ mod tests {
     fn test_jko_convergence() {
         let form = k3_form();
         let mu0 = MeasureRegister::dirac(3, 0);
-        let mut jko = JKOGradientFlow::from_dirichlet_form(&form, 0.5)
-            .with_initial(&mu0.measure);
+        let mut jko = JKOGradientFlow::from_dirichlet_form(&form, 0.5).with_initial(&mu0.measure);
         jko.run(20);
         // Should be close to uniform
         let current = jko.current();
@@ -591,8 +585,7 @@ mod tests {
     fn test_jko_preserves_total_mass() {
         let form = k3_form();
         let mu0 = MeasureRegister::dirac(3, 0);
-        let mut jko = JKOGradientFlow::from_dirichlet_form(&form, 0.1)
-            .with_initial(&mu0.measure);
+        let mut jko = JKOGradientFlow::from_dirichlet_form(&form, 0.1).with_initial(&mu0.measure);
         jko.run(10);
         for mu in &jko.trajectory {
             let total: f64 = mu.sum();
@@ -604,8 +597,7 @@ mod tests {
     fn test_jko_entropy_trajectory() {
         let form = k3_form();
         let mu0 = MeasureRegister::dirac(3, 0);
-        let mut jko = JKOGradientFlow::from_dirichlet_form(&form, 0.1)
-            .with_initial(&mu0.measure);
+        let mut jko = JKOGradientFlow::from_dirichlet_form(&form, 0.1).with_initial(&mu0.measure);
         jko.run(5);
         let entropies = jko.entropy_trajectory();
         assert_eq!(entropies.len(), 6); // initial + 5 steps
@@ -746,7 +738,7 @@ mod tests {
         let mut kernel = DMatrix::zeros(n, n);
         for k in 0..n {
             let phi = spec.eigenvector(k);
-            let decay = ((-t * spec.eigenvalue(k)) as f64).exp();
+            let decay = (-t * spec.eigenvalue(k)).exp();
             for i in 0..n {
                 for j in 0..n {
                     kernel[(i, j)] += decay * phi[i] * phi[j];

@@ -25,8 +25,8 @@ impl SpectralDecomposition {
     pub fn from_laplacian(laplacian: &DMatrix<f64>) -> Self {
         let n = laplacian.nrows();
         let eigen = laplacian.clone().symmetric_eigen();
-        let mut eigenvalues: Vec<f64> = eigen.eigenvalues.iter().copied().collect();
-        let mut eigenvectors = eigen.eigenvectors;
+        let eigenvalues: Vec<f64> = eigen.eigenvalues.iter().copied().collect();
+        let eigenvectors = eigen.eigenvectors;
 
         // Sort by eigenvalue
         let mut indices: Vec<usize> = (0..n).collect();
@@ -34,7 +34,10 @@ impl SpectralDecomposition {
 
         let sorted_vals: Vec<f64> = indices.iter().map(|&i| eigenvalues[i]).collect();
         let sorted_vecs = DMatrix::from_columns(
-            &indices.iter().map(|&i| eigenvectors.column(i).into_owned()).collect::<Vec<_>>(),
+            &indices
+                .iter()
+                .map(|&i| eigenvectors.column(i).into_owned())
+                .collect::<Vec<_>>(),
         );
 
         Self {
@@ -71,7 +74,10 @@ impl SpectralDecomposition {
 
     /// Number of zero eigenvalues (kernel dimension).
     pub fn kernel_dim(&self) -> usize {
-        self.eigenvalues.iter().filter(|&&v| v.abs() < 1e-10).count()
+        self.eigenvalues
+            .iter()
+            .filter(|&&v| v.abs() < 1e-10)
+            .count()
     }
 
     /// Reconstruct a function from spectral coefficients.

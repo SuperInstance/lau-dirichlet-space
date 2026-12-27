@@ -1,3 +1,4 @@
+#![doc = include_str!("../README.md")]
 //! # Dequantizable Dirichlet Space
 //!
 //! The unified mathematical object underlying conservation spectral theory,
@@ -10,28 +11,28 @@
 //! - `S^ℏ_t` is a deformation from linear heat semigroup (ℏ=1) to
 //!   Hopf-Lax tropical semigroup (ℏ=0)
 
-pub mod core;
-pub mod dirichlet_form;
-pub mod laplacian;
-pub mod heat_semigroup;
+pub mod belief_dynamics;
 pub mod cole_hopf;
+pub mod core;
+pub mod dequantization;
+pub mod dirichlet_form;
+pub mod heat_semigroup;
 pub mod hopf_lax;
+pub mod jko;
+pub mod laplacian;
 pub mod registers;
 pub mod spectral;
 pub mod wasserstein;
-pub mod jko;
-pub mod dequantization;
-pub mod belief_dynamics;
 
-pub use core::*;
-pub use dirichlet_form::DirichletForm;
-pub use laplacian::Laplacian;
-pub use heat_semigroup::HeatSemigroup;
-pub use cole_hopf::ColeHopfTransform;
-pub use hopf_lax::HopfLaxSemigroup;
-pub use registers::*;
-pub use laplacian::SpectralDecomposition;
-pub use wasserstein::WassersteinSpace;
-pub use jko::JKOGradientFlow;
-pub use dequantization::DequantizationAxis;
 pub use belief_dynamics::BeliefDynamics;
+pub use cole_hopf::ColeHopfTransform;
+pub use core::*;
+pub use dequantization::DequantizationAxis;
+pub use dirichlet_form::DirichletForm;
+pub use heat_semigroup::HeatSemigroup;
+pub use hopf_lax::HopfLaxSemigroup;
+pub use jko::JKOGradientFlow;
+pub use laplacian::Laplacian;
+pub use laplacian::SpectralDecomposition;
+pub use registers::*;
+pub use wasserstein::WassersteinSpace;

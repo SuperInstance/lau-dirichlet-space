@@ -1,6 +1,6 @@
 //! Dequantization axis: full ℏ-interpolation between spectral and tropical worlds.
 //!
-//! The dequantization parameter ℏ ∈ [0,1] interpolates:
+//! The dequantization parameter ℏ ∈ \[0,1\] interpolates:
 //! - ℏ = 1: Classical linear heat semigroup e^{-tΔ}, spectral theory
 //! - ℏ ∈ (0,1): Viscous Hamilton-Jacobi, Cole-Hopf regime
 //! - ℏ = 0: Tropical Hopf-Lax semigroup, (min,+) algebra
@@ -13,7 +13,6 @@ use nalgebra::{DMatrix, DVector};
 use serde::{Deserialize, Serialize};
 
 use crate::cole_hopf::ColeHopfTransform;
-use crate::core::HBar;
 use crate::dirichlet_form::DirichletForm;
 use crate::heat_semigroup::HeatSemigroup;
 use crate::hopf_lax::HopfLaxSemigroup;
@@ -39,7 +38,11 @@ impl DequantizationAxis {
         (0..=self.n_points)
             .map(|i| {
                 let h = 1.0 - i as f64 / self.n_points as f64;
-                if h < 1e-10 { 0.0 } else { h }
+                if h < 1e-10 {
+                    0.0
+                } else {
+                    h
+                }
             })
             .collect()
     }
@@ -71,7 +74,7 @@ impl DequantizationAxis {
                 }
             } else {
                 // Tropical regime: Hopf-Lax
-                let space = crate::core::MetricMeasureSpace::uniform(n);
+                let _space = crate::core::MetricMeasureSpace::uniform(n);
                 // Use Laplacian entries as cost (absolute value of off-diagonal)
                 let mut cost = DMatrix::zeros(n, n);
                 for i in 0..n {

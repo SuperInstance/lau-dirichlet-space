@@ -52,7 +52,7 @@ impl JKOGradientFlow {
     /// In practice, for finite graphs, this is approximated by the heat kernel step.
     pub fn step(&mut self) -> DVector<f64> {
         let current = self.trajectory.last().unwrap().clone();
-        let n = current.len();
+        let _n = current.len();
 
         // Approximate JKO step using heat kernel: e^{-τΔ} μ
         // This is the exact solution for the continuous-time gradient flow
@@ -67,7 +67,7 @@ impl JKOGradientFlow {
         }
         let total = next.sum();
         if total > 1e-15 {
-            next = next / total;
+            next /= total;
         }
 
         self.trajectory.push(next.clone());
@@ -116,10 +116,29 @@ impl JKOGradientFlow {
     }
 
     /// Verify entropy is non-increasing (JKO property).
+    ///
+    /// The JKO entropy functional is E(μ) = Σᵢ μᵢ ln μᵢ (0 ln 0 = 0): it is
+    /// non-increasing along the gradient flow. This is the convention
+    /// `BeliefDynamics::entropy_nonincreasing` uses (relative entropy).
+    /// Note the sign: the Shannon entropy H = -E returned by
+    /// `entropy_trajectory` is non-*decreasing* under diffusion (a delta
+    /// spreads toward uniform). Before 0.1.1 this method checked the
+    /// Shannon trajectory instead and returned false for genuinely
+    /// spreading trajectories; regression-pinned by
+    /// tests/textbook_invariants.rs::test_jko_gradient_flow_entropy_nonincreasing.
     pub fn entropy_nonincreasing(&self) -> bool {
-        let entropies = self.entropy_trajectory();
-        for i in 1..entropies.len() {
-            if entropies[i] > entropies[i - 1] + 1e-8 {
+        let functionals: Vec<f64> = self
+            .trajectory
+            .iter()
+            .map(|mu| {
+                mu.iter()
+                    .filter(|&&v| v > 1e-15)
+                    .map(|&v| v * v.ln())
+                    .sum::<f64>()
+            })
+            .collect();
+        for i in 1..functionals.len() {
+            if functionals[i] > functionals[i - 1] + 1e-8 {
                 return false;
             }
         }
@@ -155,7 +174,8 @@ impl JKOGradientFlow {
 
     /// JKO objective: H(ν) + W₂²(ν, μ_k) / (2τ).
     pub fn jko_objective(&self, nu: &DVector<f64>) -> f64 {
-        let entropy = -nu.iter()
+        let entropy = -nu
+            .iter()
             .filter(|&&v| v > 1e-15)
             .map(|&v| v * v.ln())
             .sum::<f64>();

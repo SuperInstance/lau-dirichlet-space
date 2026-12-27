@@ -79,7 +79,7 @@ impl ColeHopfTransform {
     /// and Δv is the Laplacian applied to v.
     pub fn hamiltonian(
         &self,
-        v: &DVector<f64>,
+        _v: &DVector<f64>,
         gradient_sq: &DVector<f64>,
         laplacian_v: &DVector<f64>,
     ) -> DVector<f64> {
@@ -94,7 +94,13 @@ impl ColeHopfTransform {
 
     /// Interpolate between two states at different ℏ values.
     /// Given states v₁ (ℏ₁) and v₂ (ℏ₂), compute the state at ℏ.
-    pub fn interpolate(&self, v1: &DVector<f64>, hbar1: f64, v2: &DVector<f64>, hbar2: f64) -> DVector<f64> {
+    pub fn interpolate(
+        &self,
+        v1: &DVector<f64>,
+        hbar1: f64,
+        v2: &DVector<f64>,
+        hbar2: f64,
+    ) -> DVector<f64> {
         if (hbar2 - hbar1).abs() < 1e-15 {
             return v1.clone();
         }
@@ -125,7 +131,9 @@ impl DequantizationPath {
             values.push((1.0 - t).max(1e-10));
         }
         values.push(0.0);
-        Self { hbar_values: values }
+        Self {
+            hbar_values: values,
+        }
     }
 
     /// Apply the full path, transforming a function u through each ℏ.

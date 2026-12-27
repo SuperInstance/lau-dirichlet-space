@@ -57,7 +57,10 @@ impl ObservableRegister {
     /// μ(x) ∝ exp(-β f(x)) for some inverse temperature β.
     pub fn to_belief(&self, beta: f64) -> MeasureRegister {
         let log_weights = self.values.map(|v| -beta * v);
-        let max_lw = log_weights.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+        let max_lw = log_weights
+            .iter()
+            .cloned()
+            .fold(f64::NEG_INFINITY, f64::max);
         let weights = log_weights.map(|v| (v - max_lw).exp());
         let total = weights.sum();
         MeasureRegister {
@@ -105,13 +108,14 @@ impl MeasureRegister {
 
     /// Verify this is a valid probability measure.
     pub fn is_valid(&self) -> bool {
-        self.measure.iter().all(|&v| v >= -1e-10)
-            && (self.measure.sum() - 1.0).abs() < 1e-8
+        self.measure.iter().all(|&v| v >= -1e-10) && (self.measure.sum() - 1.0).abs() < 1e-8
     }
 
     /// Shannon entropy H(μ) = -Σ μ(x) log μ(x).
     pub fn entropy(&self) -> f64 {
-        -self.measure.iter()
+        -self
+            .measure
+            .iter()
             .filter(|&&v| v > 1e-15)
             .map(|&v| v * v.ln())
             .sum::<f64>()
@@ -119,7 +123,8 @@ impl MeasureRegister {
 
     /// KL divergence D_KL(self || other).
     pub fn kl_divergence(&self, other: &Self) -> f64 {
-        self.measure.iter()
+        self.measure
+            .iter()
             .zip(other.measure.iter())
             .filter(|(&p, _)| p > 1e-15)
             .map(|(p, q)| {
@@ -131,13 +136,15 @@ impl MeasureRegister {
 
     /// Convert to observable via negative log: f(x) = -log μ(x).
     pub fn to_observable(&self) -> ObservableRegister {
-        ObservableRegister::new(self.measure.map(|v| {
-            if v > 1e-15 {
-                -v.ln()
-            } else {
-                f64::INFINITY
-            }
-        }))
+        ObservableRegister::new(self.measure.map(
+            |v| {
+                if v > 1e-15 {
+                    -v.ln()
+                } else {
+                    f64::INFINITY
+                }
+            },
+        ))
     }
 
     /// Push forward through a kernel (Markov transition).
@@ -156,9 +163,7 @@ impl MeasureRegister {
         if (alpha - 1.0).abs() < 1e-10 {
             return self.entropy();
         }
-        let sum_p_alpha: f64 = self.measure.iter()
-            .map(|&v| v.max(0.0).powf(alpha))
-            .sum();
+        let sum_p_alpha: f64 = self.measure.iter().map(|&v| v.max(0.0).powf(alpha)).sum();
         if sum_p_alpha > 0.0 {
             (1.0 / (1.0 - alpha)) * sum_p_alpha.ln()
         } else {
@@ -175,9 +180,9 @@ impl MeasureRegister {
 pub struct SheafSectionRegister {
     /// Number of patches in the cover.
     pub n_patches: usize,
-    /// Data on each patch: section[i] is the data on patch i.
+    /// Data on each patch: section\[i\] is the data on patch i.
     pub sections: Vec<DVector<f64>>,
-    /// Restriction maps: restriction[i][j] gives the matrix for U_i ∩ U_j.
+    /// Restriction maps: restriction\[i\]\[j\] gives the matrix for U_i ∩ U_j.
     /// For simplicity, we track consistency violations.
     pub overlap_matrix: DMatrix<f64>,
     /// The base dimension (size of data on each patch).
@@ -250,9 +255,7 @@ impl SheafSectionRegister {
             self.dim
         } else {
             // Rough estimate: count consistent pairs
-            let consistent_pairs = self.consistency().iter()
-                .filter(|&&v| v < tol)
-                .count();
+            let consistent_pairs = self.consistency().iter().filter(|&&v| v < tol).count();
             consistent_pairs.max(1) / self.n_patches.max(1)
         }
     }

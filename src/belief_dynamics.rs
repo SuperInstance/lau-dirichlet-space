@@ -6,7 +6,7 @@
 //! This drives μ toward the stationary distribution (Gibbs measure),
 //! with rate governed by the spectral gap and curvature.
 
-use nalgebra::{DMatrix, DVector};
+use nalgebra::DVector;
 use serde::{Deserialize, Serialize};
 
 use crate::dirichlet_form::DirichletForm;
@@ -63,7 +63,7 @@ impl BeliefDynamics {
         // Ensure it remains a probability measure
         let total = result.sum();
         if total.abs() > 1e-15 {
-            result = result / total;
+            result /= total;
         }
 
         // Clamp negatives
@@ -74,7 +74,7 @@ impl BeliefDynamics {
         }
         let total = result.sum();
         if total > 1e-15 {
-            result = result / total;
+            result /= total;
         }
 
         result
@@ -116,7 +116,8 @@ impl BeliefDynamics {
 
     /// Fisher information I(μ | π) = 2E(log(μ/π), log(μ/π)).
     pub fn fisher_information(&self, mu: &DVector<f64>) -> f64 {
-        let log_ratio_vec: Vec<f64> = mu.iter()
+        let log_ratio_vec: Vec<f64> = mu
+            .iter()
             .zip(self.stationary.iter())
             .map(|(p, q)| {
                 if *p > 1e-15 && *q > 1e-15 {
